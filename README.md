@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Fernanda & Carlos — invitación de boda
 
 Landing responsive en React para la boda del sábado 19 de diciembre de 2026.
@@ -132,3 +133,6 @@ For open source projects, say how it is licensed.
 ## Project status
 If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
 >>>>>>> 33e2c3c37d6fa9a099e54f1179ba678fa360dc76
+=======
+# BodaFotos
+>>>>>>> 6d1ed7d3fc898667bfc7b923a8d8063152e64c55
