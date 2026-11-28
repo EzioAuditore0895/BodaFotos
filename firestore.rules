@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    match /memories/{memoryId} {
+      allow get, list: if isAdmin() || resource.data.status == 'approved';
+      allow create: if request.resource.data.keys().hasOnly([
+          'contributor', 'fileName', 'contentType', 'size', 'storagePath',
+          'mediaType', 'status', 'createdAt'
+        ])
+        && request.resource.data.contributor is string
+        && request.resource.data.contributor.size() <= 80
+        && request.resource.data.fileName is string
+        && request.resource.data.fileName.size() <= 180
+        && request.resource.data.contentType.matches(
+          'image/(jpeg|png|webp)|video/(mp4|quicktime|webm)'
+        )
+        && request.resource.data.size is int
+        && request.resource.data.size > 0
+        && request.resource.data.size <= 104857600
+        && request.resource.data.storagePath is string
+        && request.resource.data.storagePath.matches(
+          'uploads/' + memoryId + '-[A-Za-z0-9._-]+'
+        )
+        && request.resource.data.mediaType in ['image', 'video']
+        && (
+          (request.resource.data.mediaType == 'image'
+            && request.resource.data.contentType.matches('image/(jpeg|png|webp)'))
+          || (request.resource.data.mediaType == 'video'
+            && request.resource.data.contentType.matches('video/(mp4|quicktime|webm)'))
+        )
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    match /rsvps/{rsvpId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'name', 'email', 'attending', 'guestCount', 'dietary', 'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.attending is bool
+        && request.resource.data.guestCount is int
+        && request.resource.data.guestCount >= 1
+        && request.resource.data.guestCount <= 10
+        && request.resource.data.dietary is string
+        && request.resource.data.dietary.size() <= 500
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
