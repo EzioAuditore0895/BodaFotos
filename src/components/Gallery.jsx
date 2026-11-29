@@ -51,25 +51,12 @@ export default function Gallery() {
       setPreviews(event.detail);
       setActiveIndex(0);
     }
-    function showUploaded(event) {
-      const uploaded = event.detail;
-      const uploadedIds = new Set(uploaded.map((item) => item.id));
-      setItems((current) => [
-        ...uploaded,
-        ...current.filter((item) => !uploadedIds.has(item.id)),
-      ]);
-      setPreviews([]);
-      setActiveIndex(0);
-      loadMemories();
-    }
     window.addEventListener('gallery-previews', showPreviews);
-    window.addEventListener('gallery-uploaded', showUploaded);
 
     return () => {
       active = false;
       window.clearInterval(interval);
       window.removeEventListener('gallery-previews', showPreviews);
-      window.removeEventListener('gallery-uploaded', showUploaded);
     };
   }, []);
 

@@ -1533,6 +1533,19 @@ select:focus-visible {
   margin-bottom: 20px;
 }
 
+.admin-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.admin-refresh {
+  min-height: 36px;
+  padding: 7px 12px;
+}
+
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -2236,12 +2249,17 @@ select:focus-visible {
     flex-direction: column;
   }
 
-  .admin-tabs {
+  .admin-toolbar {
     width: 100%;
+    justify-content: flex-start;
+  }
+
+  .admin-tabs {
+    width: auto;
   }
 
   .admin-tabs button {
-    flex: 1;
+    flex: 0 1 auto;
     padding: 8px 5px;
     font-size: 13px;
   }

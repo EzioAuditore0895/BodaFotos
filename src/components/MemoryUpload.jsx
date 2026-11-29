@@ -85,21 +85,20 @@ export default function MemoryUpload() {
     try {
       const uploaded = await uploadMemories(
         selected.map((item) => item.file),
+        contributor,
         (value, fileName) => {
           setProgress(value);
           setActiveFile(fileName);
         },
       );
-      window.dispatchEvent(new CustomEvent('gallery-uploaded', {
-        detail: uploaded.map((item) => ({ ...item, contributor: contributor.trim() })),
-      }));
+      window.dispatchEvent(new CustomEvent('admin-gallery-refresh'));
       selected.forEach((item) => {
         URL.revokeObjectURL(item.preview);
         objectUrls.current.delete(item.preview);
       });
       setSelected([]);
       if (inputRef.current) inputRef.current.value = '';
-      setNotice('¡Listo! Tus recuerdos fueron cargados a la galería.');
+      setNotice(`¡Listo! ${uploaded.length === 1 ? 'Tu recuerdo fue cargado' : `Tus ${uploaded.length} recuerdos fueron cargados`} y esperan aprobación antes de aparecer en la galería.`);
       setContributor('');
     } catch (uploadError) {
       setError(uploadError.message);
