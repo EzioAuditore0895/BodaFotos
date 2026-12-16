@@ -47,6 +47,7 @@ export default function Gallery() {
 
     loadMemories();
     const interval = window.setInterval(loadMemories, 15000);
+    window.addEventListener('gallery-refresh', loadMemories);
     function showPreviews(event) {
       setPreviews(event.detail);
       setActiveIndex(0);
@@ -56,6 +57,7 @@ export default function Gallery() {
     return () => {
       active = false;
       window.clearInterval(interval);
+      window.removeEventListener('gallery-refresh', loadMemories);
       window.removeEventListener('gallery-previews', showPreviews);
     };
   }, []);

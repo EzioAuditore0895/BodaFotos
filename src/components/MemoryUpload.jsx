@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
-import { ImagePlus, LoaderCircle, UploadCloud, X } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  ImagePlus,
+  LoaderCircle,
+  UploadCloud,
+  X,
+} from 'lucide-react';
 import { isSupabaseConfigured } from '../supabase.js';
 import {
   MAX_FILES,
   uploadMemories,
   validateMemoryFile,
 } from '../services/supabaseMemories.js';
+
+const WeddingSuccessAnimation = lazy(() => import('./WeddingSuccessAnimation.jsx'));
+const UploadProgressAnimation = lazy(() => import('./UploadProgressAnimation.jsx'));
 
 export default function MemoryUpload() {
   const [selected, setSelected] = useState([]);
@@ -16,6 +24,7 @@ export default function MemoryUpload() {
   const [activeFile, setActiveFile] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef(null);
+  const successCloseRef = useRef(null);
   const objectUrls = useRef(new Set());
 
   useEffect(() => {
@@ -34,6 +43,23 @@ export default function MemoryUpload() {
     objectUrls.current.forEach((preview) => URL.revokeObjectURL(preview));
     objectUrls.current.clear();
   }, []);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    successCloseRef.current?.focus();
+
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') setNotice('');
+    }
+
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [notice]);
 
   function selectFiles(event) {
     const files = Array.from(event.target.files ?? []);
@@ -92,13 +118,18 @@ export default function MemoryUpload() {
         },
       );
       window.dispatchEvent(new CustomEvent('admin-gallery-refresh'));
+      window.dispatchEvent(new CustomEvent('gallery-refresh'));
       selected.forEach((item) => {
         URL.revokeObjectURL(item.preview);
         objectUrls.current.delete(item.preview);
       });
       setSelected([]);
       if (inputRef.current) inputRef.current.value = '';
-      setNotice(`¡Listo! ${uploaded.length === 1 ? 'Tu recuerdo fue cargado' : `Tus ${uploaded.length} recuerdos fueron cargados`} y esperan aprobación antes de aparecer en la galería.`);
+      setNotice(
+        uploaded.length === 1
+          ? 'Tu recuerdo ya está publicado en la galería.'
+          : `Tus ${uploaded.length} recuerdos ya están publicados en la galería.`,
+      );
       setContributor('');
     } catch (uploadError) {
       setError(uploadError.message);
@@ -174,11 +205,18 @@ export default function MemoryUpload() {
       )}
       {isUploading && (
         <div className="progress-wrap">
-          <div className="progress-label">
-            <span>{activeFile ? `Subiendo ${activeFile}` : 'Guardando…'}</span>
-            <span>{Math.round(progress)}%</span>
+          <div className="upload-progress-content">
+            <Suspense fallback={<span className="upload-progress-animation" />}>
+              <UploadProgressAnimation />
+            </Suspense>
+            <div className="upload-progress-details">
+              <div className="progress-label">
+                <span>{activeFile ? `Subiendo ${activeFile}` : 'Guardando…'}</span>
+                <span>{Math.round(progress)}%</span>
+              </div>
+              <progress max="100" value={progress} />
+            </div>
           </div>
-          <progress max="100" value={progress} />
         </div>
       )}
       <button
@@ -189,7 +227,35 @@ export default function MemoryUpload() {
         {isUploading ? 'Subiendo recuerdos…' : 'Compartir recuerdos'}
       </button>
       {error && <p className="form-message error" role="alert">{error}</p>}
-      {notice && <p className="form-message success" role="status">{notice}</p>}
+      {notice && (
+        <div
+          className="upload-success-backdrop"
+          onClick={() => setNotice('')}
+          role="presentation"
+        >
+          <section
+            aria-labelledby="upload-success-title"
+            aria-modal="true"
+            className="upload-success-modal"
+            onClick={(event) => event.stopPropagation()}
+            role="dialog"
+          >
+            <Suspense fallback={<span className="upload-success-animation" />}>
+              <WeddingSuccessAnimation />
+            </Suspense>
+            <h3 id="upload-success-title">¡Carga exitosa!</h3>
+            <p>{notice}</p>
+            <button
+              className="button button-dark"
+              onClick={() => setNotice('')}
+              ref={successCloseRef}
+              type="button"
+            >
+              Perfecto
+            </button>
+          </section>
+        </div>
+      )}
     </form>
   );
 }

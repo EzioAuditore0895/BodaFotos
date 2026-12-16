@@ -25,9 +25,10 @@ drop policy if exists "galley_public_read" on storage.objects;
 drop policy if exists "galley_public_upload" on storage.objects;
 drop policy if exists "galley_read_approved" on storage.objects;
 drop policy if exists "galley_upload_pending" on storage.objects;
+drop policy if exists "galley_upload_published" on storage.objects;
 drop policy if exists "galley_admin_manage" on storage.objects;
 
-create policy "galley_read_approved"
+create policy "galley_read_published"
 on storage.objects for select
 to public
 using (
@@ -35,17 +36,17 @@ using (
   and (storage.foldername(name))[1] = 'memories'
   and (
     coalesce(array_length(storage.foldername(name), 1), 0) = 1
-    or (storage.foldername(name))[2] = 'approved'
+    or (storage.foldername(name))[2] in ('approved', 'pending')
   )
 );
 
-create policy "galley_upload_pending"
+create policy "galley_upload_published"
 on storage.objects for insert
 to anon, authenticated
 with check (
   bucket_id = 'galley'
   and (storage.foldername(name))[1] = 'memories'
-  and (storage.foldername(name))[2] = 'pending'
+  and (storage.foldername(name))[2] = 'approved'
   and (metadata->>'size')::bigint > 0
   and (metadata->>'size')::bigint <= 104857600
   and lower(metadata->>'mimetype') in (

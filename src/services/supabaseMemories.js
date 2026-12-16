@@ -51,7 +51,7 @@ export async function uploadMemories(files, contributor, onProgress) {
     const uniqueId = typeof crypto.randomUUID === 'function'
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const storagePath = `memories/pending/${uniqueId}--${safeFileName(file.name)}`;
+    const storagePath = `memories/approved/${uniqueId}--${safeFileName(file.name)}`;
 
     onProgress(((index + 0.05) / files.length) * 100, file.name);
 
@@ -72,7 +72,7 @@ export async function uploadMemories(files, contributor, onProgress) {
       name: file.name,
       contributor: contributor.trim().slice(0, 80),
       mediaType: file.type.startsWith('video/') ? 'video' : 'image',
-      status: 'pending',
+      status: 'approved',
       createdAt: new Date().toISOString(),
     });
     onProgress(((index + 1) / files.length) * 100, file.name);
@@ -135,16 +135,18 @@ async function toMemory(file, folder, status) {
 }
 
 export async function listMemories() {
-  const [legacyFiles, approvedFiles] = await Promise.all([
+  const [legacyFiles, approvedFiles, pendingFiles] = await Promise.all([
     listStorageFolder('memories'),
     listStorageFolder('memories/approved'),
+    listStorageFolder('memories/pending'),
   ]);
-  const [legacy, approved] = await Promise.all([
+  const [legacy, approved, pending] = await Promise.all([
     Promise.all(legacyFiles.map((file) => toMemory(file, 'memories', 'approved'))),
     Promise.all(approvedFiles.map((file) => toMemory(file, 'memories/approved', 'approved'))),
+    Promise.all(pendingFiles.map((file) => toMemory(file, 'memories/pending', 'pending'))),
   ]);
 
-  return [...legacy, ...approved]
+  return [...legacy, ...approved, ...pending]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
@@ -184,22 +186,6 @@ export async function getMemoryDownloadUrl(memory) {
     });
   if (error) throw error;
   return data.signedUrl;
-}
-
-export async function moveMemory(memory, status) {
-  if (!supabase) throw new Error('Supabase todavía no está configurado.');
-  if (!['approved', 'rejected'].includes(status)) {
-    throw new Error('Estado de publicación no válido.');
-  }
-
-  const fileName = memory.storagePath.split('/').pop();
-  const destination = `memories/${status}/${fileName}`;
-  if (destination === memory.storagePath) return;
-
-  const { error } = await supabase.storage
-    .from(supabaseBucket)
-    .move(memory.storagePath, destination);
-  if (error) throw error;
 }
 
 export async function deleteMemory(memory) {

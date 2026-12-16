@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
-  Check,
   Download,
   LoaderCircle,
   LogOut,
   RefreshCw,
   Trash2,
-  X,
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../supabase.js';
 import {
@@ -14,15 +12,7 @@ import {
   getMemoryDownloadUrl,
   isGalleryAdmin,
   listAdminMemories,
-  moveMemory,
 } from '../services/supabaseMemories.js';
-
-const filters = ['pending', 'approved', 'rejected'];
-const filterLabels = {
-  pending: 'Pendientes',
-  approved: 'Aprobadas',
-  rejected: 'Rechazadas',
-};
 
 export default function AdminPanel() {
   const [session, setSession] = useState(null);
@@ -33,7 +23,6 @@ export default function AdminPanel() {
   const [password, setPassword] = useState('');
   const [memories, setMemories] = useState([]);
   const [memoriesLoaded, setMemoriesLoaded] = useState(false);
-  const [filter, setFilter] = useState('pending');
   const [busyId, setBusyId] = useState('');
   const [downloadingId, setDownloadingId] = useState('');
   const [error, setError] = useState('');
@@ -110,18 +99,6 @@ export default function AdminPanel() {
     };
   }, [isAdmin, refreshMemories]);
 
-  const filteredMemories = useMemo(
-    () => memories.filter((memory) => memory.status === filter),
-    [filter, memories],
-  );
-  const counts = useMemo(
-    () => Object.fromEntries(filters.map((status) => [
-      status,
-      memories.filter((memory) => memory.status === status).length,
-    ])),
-    [memories],
-  );
-
   async function handleLogin(event) {
     event.preventDefault();
     setLoginError('');
@@ -140,19 +117,6 @@ export default function AdminPanel() {
   async function handleSignOut() {
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) setError(signOutError.message);
-  }
-
-  async function changeStatus(memory, status) {
-    setBusyId(memory.id);
-    setError('');
-    try {
-      await moveMemory(memory, status);
-      await refreshMemories();
-    } catch (actionError) {
-      setError(actionError.message);
-    } finally {
-      setBusyId('');
-    }
   }
 
   async function deleteItem(memory) {
@@ -279,18 +243,6 @@ export default function AdminPanel() {
             <h2>Publicaciones</h2>
           </div>
           <div className="admin-toolbar">
-            <div className="admin-tabs">
-              {filters.map((status) => (
-                <button
-                  className={filter === status ? 'active' : ''}
-                  key={status}
-                  onClick={() => setFilter(status)}
-                  type="button"
-                >
-                  {filterLabels[status]} ({counts[status] ?? 0})
-                </button>
-              ))}
-            </div>
             <button
               aria-label="Actualizar publicaciones"
               className="button button-outline admin-refresh"
@@ -303,11 +255,11 @@ export default function AdminPanel() {
         </div>
         {!memoriesLoaded ? (
           <p className="admin-empty"><LoaderCircle className="spin" /> Cargando publicaciones…</p>
-        ) : filteredMemories.length === 0 ? (
-          <p className="admin-empty">No hay publicaciones {filterLabels[filter].toLowerCase()}.</p>
+        ) : memories.length === 0 ? (
+          <p className="admin-empty">Todavía no hay recuerdos cargados.</p>
         ) : (
           <div className="admin-memory-grid">
-            {filteredMemories.map((memory) => (
+            {memories.map((memory) => (
               <article className="admin-memory" key={memory.id}>
                 {memory.mediaType === 'video' ? (
                   <video controls preload="metadata" src={memory.url} />
@@ -317,7 +269,9 @@ export default function AdminPanel() {
                 <div className="admin-memory-info">
                   <strong>{memory.contributor || 'Invitado'}</strong>
                   <small title={memory.name}>{memory.name}</small>
-                  <small>{memory.status === 'approved' ? 'Aprobada' : filterLabels[memory.status]}</small>
+                  <small>
+                    {memory.status === 'rejected' ? 'Oculta (rechazada anteriormente)' : 'Visible en galería'}
+                  </small>
                   <div className="admin-actions">
                     {memory.mediaType === 'image' && (
                       <button
@@ -330,28 +284,6 @@ export default function AdminPanel() {
                         {downloadingId === memory.id
                           ? <LoaderCircle className="spin" size={17} />
                           : <Download size={17} />}
-                      </button>
-                    )}
-                    {memory.status !== 'approved' && (
-                      <button
-                        aria-label="Aprobar publicación"
-                        disabled={busyId === memory.id}
-                        onClick={() => changeStatus(memory, 'approved')}
-                        title="Aprobar y publicar"
-                        type="button"
-                      >
-                        <Check size={17} />
-                      </button>
-                    )}
-                    {memory.status !== 'rejected' && (
-                      <button
-                        aria-label="Rechazar publicación"
-                        disabled={busyId === memory.id}
-                        onClick={() => changeStatus(memory, 'rejected')}
-                        title="Rechazar y ocultar"
-                        type="button"
-                      >
-                        <X size={17} />
                       </button>
                     )}
                     <button
