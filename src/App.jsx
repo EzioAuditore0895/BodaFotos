@@ -223,14 +223,14 @@ function HomePage() {
           </div>
         </section>
 
-        <section className="countdown-section section-pad reveal">
+        {/* <section className="countdown-section section-pad reveal">
           <FlowerBranch className="countdown-flower left" />
           <FlowerBranch className="countdown-flower right" />
           <p className="eyebrow">Cada vez falta menos</p>
           <h2>La cuenta regresiva</h2>
           <Countdown />
           <p className="countdown-caption">para celebrar nuestro amor</p>
-        </section>
+        </section> */}
 
         {/* <section className="event-section section-pad" id="evento">
           <SectionTitle
