@@ -139,9 +139,9 @@ function HomePage() {
           <FlowerBranch className="hero-flower left" />
           <FlowerBranch className="hero-flower right" />
           <div className="hero-content">
-            <p className="hero-kicker">
+            {/* <p className="hero-kicker">
               Con la bendición de Dios y de nuestros padres
-            </p>
+            </p> */}
             <h1>
               Fernanda <span>&</span> Carlos
             </h1>
@@ -151,9 +151,9 @@ function HomePage() {
             <p className="hero-quote">
               “Sobre todo, vístanse de amor, que es el vínculo perfecto.”
             </p>
-            <a className="hero-cta" href="#evento">
+            {/* <a className="hero-cta" href="#evento">
               Nos casamos <ArrowDown size={16} />
-            </a>
+            </a> */}
           </div>
           <span className="hero-side-note">
             UNA HISTORIA · UN NUEVO COMIENZO
@@ -232,7 +232,7 @@ function HomePage() {
           <p className="countdown-caption">para celebrar nuestro amor</p>
         </section>
 
-        <section className="event-section section-pad" id="evento">
+        {/* <section className="event-section section-pad" id="evento">
           <SectionTitle
             eyebrow="Agendá la fecha"
             title="El gran día"
@@ -283,9 +283,9 @@ function HomePage() {
               </span>
             </article>
           </div>
-        </section>
+        </section> */}
 
-        <section className="schedule-section section-pad">
+       {/*   <section className="schedule-section section-pad">
           <div className="schedule-photo">
             <img
               alt="Flores y detalles de una celebración especial"
@@ -293,7 +293,7 @@ function HomePage() {
               src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1200&q=85"
             />
           </div>
-          <div className="schedule-copy reveal">
+         <div className="schedule-copy reveal">
             <p className="eyebrow">Un día para compartir</p>
             <h2>Momentos que nos esperan</h2>
             {scheduleItems.map((item) => (
@@ -308,8 +308,8 @@ function HomePage() {
             <p className="schedule-footnote">
               Horarios indicados en hora local.
             </p>
-          </div>
-        </section>
+          </div> 
+        </section>*/}
 
         <section className="gallery-section section-pad" id="galeria">
           <SectionTitle
